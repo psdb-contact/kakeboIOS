@@ -12,6 +12,7 @@ final class EditTransitionViewModel {
     let transitionService: TransitionService
     let categoryService: CategoryService
     
+    var categories: [CategoryModel] = []
     
     // MARK: - State
     var expenses: [TransitionInputData] = []
@@ -34,6 +35,9 @@ final class EditTransitionViewModel {
     
     var transitionDataToDelete: TransitionInputData? = nil
     var uncategorizedTransitionDataToDelete: UncategoriezedTransitionInputData? = nil
+    
+    var assignCategories: [AssignCategoryModel] = []
+    var assigningCategory: CategoryModel? = nil
     
     var transitionPeriod: TransitionPeriod
     
@@ -85,6 +89,29 @@ final class EditTransitionViewModel {
         transitionDataToDelete = nil
     }
     
+    func onAssignCategory(_ item: UncategoriezedTransitionInputData) {
+        assigningTransitionData = item
+        
+        let targetData = transitionPeriod.type == .expense ? expenses : incomes
+
+        let usedCategoryIds = Set(
+            targetData.map { $0.category.categoryId }
+        )
+        
+        assignCategories = categories
+            .map { category in
+                AssignCategoryModel(
+                    category: category,
+                    isUsed: usedCategoryIds.contains(category.categoryId)
+                )
+            }
+            .sorted {
+                !$0.isUsed && $1.isUsed
+            }
+        
+        showAssignTransition = true
+    }
+    
     func cancelUncategorizedDelete() {
         uncategorizedTransitionDataToDelete = nil
     }
@@ -95,7 +122,7 @@ final class EditTransitionViewModel {
 
         // MARK: - Categories
 
-        let categories = try categoryService.getAllCategories()
+        categories = try categoryService.getAllCategories()
 
         let expenseCategories = categories.filter {
             $0.transitionType == .expense && $0.isDisplayed
@@ -268,6 +295,7 @@ final class EditTransitionViewModel {
             }
         }
         
+        assigningCategory = nil
         assigningTransitionData = nil
     }
     
@@ -412,4 +440,11 @@ struct TransitionInputData: Identifiable {
 struct UncategoriezedTransitionInputData: Identifiable {
     let id = UUID()
     var transition: TransitionModel
+}
+
+struct AssignCategoryModel: Identifiable {
+    let id = UUID()
+    
+    let category: CategoryModel
+    let isUsed: Bool
 }

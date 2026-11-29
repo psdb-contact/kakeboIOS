@@ -53,91 +53,89 @@ private struct AddTransitionOnCalendarContentView: View {
     var body: some View {
         @Bindable var viewModel = viewModel
         
-        VStack {
-            ScrollView {
-                VStack(spacing: 24) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Picker(
-                            "種類",
-                            selection: $viewModel.transitionType
-                        ) {
-                            Text("支出")
-                                .tag(TransitionType.expense)
-                            
-                            Text("収入")
-                                .tag(TransitionType.income)
-                        }
-                        .pickerStyle(.segmented)
+        ScrollView {
+            VStack(spacing: 24) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Picker(
+                        "種類",
+                        selection: $viewModel.transitionType
+                    ) {
+                        Text("支出")
+                            .tag(TransitionType.expense)
+                        
+                        Text("収入")
+                            .tag(TransitionType.income)
                     }
-                    VStack {
-                        HStack {
-                            TextField(
-                                "金額",
-                                text: Binding(
-                                    get: {
-                                        viewModel.amountInput ?? ""
-                                    },
-                                    set: { newValue in
-                                        let value = String(
-                                            newValue
-                                                .filter { $0.isNumber }
-                                                .prefix(6)
-                                        )
-                                        viewModel.amountInput = value.isEmpty ? nil : value
-                                    }
-                                )
+                    .pickerStyle(.segmented)
+                }
+                VStack {
+                    HStack {
+                        TextField(
+                            "金額",
+                            text: Binding(
+                                get: {
+                                    viewModel.amountInput ?? ""
+                                },
+                                set: { newValue in
+                                    let value = String(
+                                        newValue
+                                            .filter { $0.isNumber }
+                                            .prefix(6)
+                                    )
+                                    viewModel.amountInput = value.isEmpty ? nil : value
+                                }
                             )
-                            .keyboardType(.numberPad)
-                            .font(.system(size: 18))
-                            .padding(.trailing, 16)
-                            .frame(height: 52)
-                            .focused($isFocused)
-                            if(viewModel.amountInput != nil) {
-                                Button {
-                                    viewModel.amountInput = nil
-                                }  label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .foregroundStyle(.secondary)
-                                }
-                                .padding(.trailing, 16)
-                                .buttonStyle(.plain)
-                            }
-                            
-                        }
-                        .padding(.leading, 12)
-                        Divider()
-                            .padding(.horizontal, 12)
-                        HStack {
+                        )
+                        .keyboardType(.numberPad)
+                        .font(.system(size: 18))
+                        .padding(.trailing, 16)
+                        .frame(height: 52)
+                        .focused($isFocused)
+                        if(viewModel.amountInput != nil) {
                             Button {
-                                viewModel.showCategorySheet = true
-                            } label: {
-                                HStack {
-                                    Text("カテゴリ")
-                                        .font(.system(size: 16)).foregroundStyle(.black)
-                                        .frame(width: 108, alignment: .leading)
-                                    Spacer()
-                                    Text(viewModel.category?.categoryName ?? "未選択")
-                                        .font(.system(size: 16))
-                                        .foregroundStyle(
-                                            viewModel.category == nil
-                                            ? Color(uiColor: .placeholderText)
-                                            : Color.primary
-                                        )
-                                        .lineLimit(1)
-                                        .truncationMode(.tail)
-                                }
-                                .padding(.horizontal, 12)
-                                .frame(height: 52)
+                                viewModel.amountInput = nil
+                            }  label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.secondary)
                             }
+                            .padding(.trailing, 16)
+                            .buttonStyle(.plain)
                         }
                         
                     }
-                    .padding(.vertical, 8)
-                      .background(
-                          RoundedRectangle(cornerRadius: 12)
-                              .fill(Color.container)
-                      )
+                    .padding(.leading, 12)
+                    Divider()
+                        .padding(.horizontal, 12)
+                    HStack {
+                        Button {
+                            viewModel.showCategorySheet = true
+                        } label: {
+                            HStack {
+                                Text("カテゴリ")
+                                    .font(.system(size: 16)).foregroundStyle(.black)
+                                    .frame(width: 108, alignment: .leading)
+                                Spacer()
+                                Text(viewModel.category?.categoryName ?? "未選択")
+                                    .font(.system(size: 16))
+                                    .foregroundStyle(
+                                        viewModel.category == nil
+                                        ? Color(uiColor: .placeholderText)
+                                        : Color.primary
+                                    )
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                            }
+                            .padding(.horizontal, 12)
+                            .frame(height: 52)
+                        }
+                    }
+                    
                 }
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.container)
+                )
             }
         }
         .padding(20)

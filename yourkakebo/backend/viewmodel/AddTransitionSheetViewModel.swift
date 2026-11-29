@@ -10,7 +10,7 @@ import Observation
 import SwiftUI
 
 @Observable
-final class SelectTransitionCategoryViewModel {
+final class AddTransitionSheetViewModel {
     private let categoryService: CategoryService
     private let transitionService: TransitionService
     var categoriesData: [SelectTransitionCategoryData] = []
@@ -20,7 +20,13 @@ final class SelectTransitionCategoryViewModel {
     
     var transitionPeriod: TransitionPeriod
     
-    var selectedCategory: CategoryModel? = nil
+    var amountInput: String?
+    
+    var typeCategories: [CategoryModel] = []
+    
+    var categoryInput: CategoryModel? = nil
+    var editingCategory: CategoryModel? = nil
+    var showCategorySheet: Bool = false
         
     init(categoryService: CategoryService, transitionService: TransitionService, usedExpenseIds: [UUID], usedIncomeIds: [UUID], transitionPeriod: TransitionPeriod) {
         self.categoryService = categoryService
@@ -33,6 +39,7 @@ final class SelectTransitionCategoryViewModel {
     func load(_ transitionPeriod: TransitionPeriod) throws {
         let categories = try categoryService.getAllCategoriesByTransitionType(transitionPeriod.type)
         
+        /*
         let ids = transitionPeriod.type == .expense ? usedExpenseIds : usedIncomeIds
         
         categoriesData = categories.map { category in
@@ -41,10 +48,17 @@ final class SelectTransitionCategoryViewModel {
                 isUsed: ids.contains(category.categoryId)
             )
         }
+         */
+        
+        typeCategories = categories.filter{$0.transitionType == transitionPeriod.type}
     }
     
-    func save(transition: TransitionModel) throws {
-        try transitionService.addTransition(transition)
+    func validateAndGetTransition() throws -> TransitionModel  {
+        guard let amount = Int(amountInput ?? ""), amount >= 1 else {
+           throw EditFixedTransitionError.invalidAmount
+       }
+        
+        return TransitionModel(category: categoryInput, amount: amount, transitionType: transitionPeriod.type, transitionDate: transitionPeriod.date, createdAt: Date())
     }
 }
 

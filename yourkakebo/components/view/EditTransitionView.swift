@@ -88,142 +88,61 @@ private struct EditTransitionContentView: View {
             
             List {
                 Section {
-                    VStack(spacing: 0) {
-                        if(count > 0) {
-                            if isExpense  {
-                                ForEach($viewModel.expenses) { $item in
-                                    if let editingData = viewModel.editingTransition,
-                                       editingData.id == item.id {
-                                        Divider()
-
-                                        TransitionEditForm(
-                                            namespace: animation,
-                                            editingData: editingData,
-                                            amountInput: $viewModel.amountInput,
-                                            editType: $viewModel.editType,
-                                        )
-                                        .listRowInsets(EdgeInsets())
-                                        .listRowSeparator(.hidden)
-                                        
-                                    } else {
-                                        Divider()
-                                        TransitionCard(
-                                            data: $item,
-                                            onEdit: {
-                                                viewModel.setEditingTransition(item)
-                                            }
-                                        )
-                                        .listRowInsets(EdgeInsets())
-                                        .listRowSeparator(.hidden)
-                                        .swipeActions(edge: .trailing) {
-                                            Button {
-                                                viewModel.transitionDataToDelete = item
-                                            } label: {
-                                                Image(systemName: "trash")
-                                            }
+                    if(count > 0) {
+                        if isExpense  {
+                            ForEach($viewModel.expenses) { $item in
+                                if let editingData = viewModel.editingTransition,
+                                   editingData.id == item.id {
+                                    TransitionEditForm(
+                                        namespace: animation,
+                                        editingData: editingData,
+                                        amountInput: $viewModel.amountInput,
+                                        editType: $viewModel.editType,
+                                    )
+                                    .listRowInsets(EdgeInsets())
+                                    
+                                } else {
+                                    TransitionCard(
+                                        data: $item,
+                                        onEdit: {
+                                            viewModel.setEditingTransition(item)
                                         }
-                                    }
-                                }
-                            }else  {
-                                ForEach($viewModel.incomes) { $item in
-                                    if let editingData = viewModel.editingTransition,
-                                       editingData.id == item.id {
-                                        Divider()
-
-                                        TransitionEditForm(
-                                            namespace: animation,
-                                            editingData: editingData,
-                                            amountInput: $viewModel.amountInput,
-                                            editType: $viewModel.editType,
-                                        )
-                                        .listRowInsets(EdgeInsets())
-                                        .listRowSeparator(.hidden)
-                                        
-                                    } else {
-                                        Divider()
-                                        TransitionCard(
-                                            data: $item,
-                                            onEdit: {
-                                                viewModel.setEditingTransition(item)
-                                            }
-                                        )
-                                        .listRowInsets(EdgeInsets())
-                                        .listRowSeparator(.hidden)
-                                        .swipeActions(edge: .trailing) {
-                                            Button {
-                                                viewModel.transitionDataToDelete = item
-                                            } label: {
-                                                Image(systemName: "trash")
-                                            }
+                                    )
+                                    .listRowInsets(EdgeInsets())
+                                    .swipeActions(edge: .trailing) {
+                                        Button {
+                                            viewModel.transitionDataToDelete = item
+                                        } label: {
+                                            Image(systemName: "trash")
                                         }
                                     }
                                 }
                             }
-                            
-                            if uncategoriezedCount > 0 {
-                                if isExpense {
-                                    VStack(alignment: .leading, spacing: 6) {
-                                        Text("カテゴリ未割り当て")
-                                            .font(.system(size: 16, weight: .semibold))
-                                            .foregroundStyle(.primary)
-                                            .padding(.leading, 8)
-                                        Divider()
-                                    }
-                                    .padding(.horizontal, 8)
+                        }else  {
+                            ForEach($viewModel.incomes) { $item in
+                                if let editingData = viewModel.editingTransition,
+                                   editingData.id == item.id {
+                                    TransitionEditForm(
+                                        namespace: animation,
+                                        editingData: editingData,
+                                        amountInput: $viewModel.amountInput,
+                                        editType: $viewModel.editType,
+                                    )
                                     .listRowInsets(EdgeInsets())
-                                    .listRowSeparator(.hidden)
-                                    ForEach($viewModel.uncategorizedExpenses) { $item in
-                                        UncategorizedTransitionCard(
-                                            data: $item,
-                                            onEdit: {
-                                                viewModel.assigningTransitionData = item
-                                                viewModel.showAssignTransition = true
-                                            }
-                                        )
-                                        .listRowInsets(EdgeInsets())
-                                        .listRowSeparator(.hidden)
-                                        .swipeActions(edge: .trailing) {
-                                            Button {
-                                                viewModel.uncategorizedTransitionDataToDelete = item
-                                            } label: {
-                                                Image(systemName: "trash")
-                                            }
-                                        }
-                                        if item.id != viewModel.uncategorizedExpenses.last?.id {
-                                            Divider()
-                                                .padding(.horizontal, 8)
-                                        }
-                                    }
+                                    
                                 } else {
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text("カテゴリ未割り当て")
-                                            .font(.system(size: 16, weight: .semibold))
-                                            .foregroundStyle(.primary)
-                                            .padding(.leading, 8)
-                                        Divider()
-                                    }
-                                    .listRowInsets(EdgeInsets())
-                                    .listRowSeparator(.hidden)
-                                    ForEach($viewModel.uncategorizedIncomes) { $item in
-                                        UncategorizedTransitionCard(
-                                            data: $item,
-                                            onEdit: {
-                                                viewModel.assigningTransitionData = item
-                                                viewModel.showAssignTransition = true
-                                            }
-                                        )
-                                        .listRowInsets(EdgeInsets())
-                                        .listRowSeparator(.hidden)
-                                        .swipeActions(edge: .trailing) {
-                                            Button {
-                                                viewModel.uncategorizedTransitionDataToDelete = item
-                                            } label: {
-                                                Image(systemName: "trash")
-                                            }
+                                    TransitionCard(
+                                        data: $item,
+                                        onEdit: {
+                                            viewModel.setEditingTransition(item)
                                         }
-                                        if item.id != viewModel.uncategorizedIncomes.last?.id {
-                                            Divider()
-                                                .padding(.horizontal, 8)
+                                    )
+                                    .listRowInsets(EdgeInsets())
+                                    .swipeActions(edge: .trailing) {
+                                        Button {
+                                            viewModel.transitionDataToDelete = item
+                                        } label: {
+                                            Image(systemName: "trash")
                                         }
                                     }
                                 }
@@ -231,11 +150,73 @@ private struct EditTransitionContentView: View {
                         }
                     }
                 }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in
+                    8
+                }
+                .alignmentGuide(.listRowSeparatorTrailing) { dimensions in
+                    dimensions.width - 8
+                }
+                
+                Section{
+                    if uncategoriezedCount > 0 {
+                        Text("カテゴリ未割り当て")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.leading, 16)
+                            .listRowInsets(EdgeInsets())
+                        
+                        if isExpense {
+                            
+                            ForEach($viewModel.uncategorizedExpenses) { $item in
+                                UncategorizedTransitionCard(
+                                    data: $item,
+                                    onEdit: {
+                                        viewModel.assigningTransitionData = item
+                                        viewModel.showAssignTransition = true
+                                    }
+                                )
+                                .listRowInsets(EdgeInsets())
+                                .swipeActions(edge: .trailing) {
+                                    Button {
+                                        viewModel.uncategorizedTransitionDataToDelete = item
+                                    } label: {
+                                        Image(systemName: "trash")
+                                    }
+                                }
+                            }
+                        } else {
+                            ForEach($viewModel.uncategorizedIncomes) { $item in
+                                UncategorizedTransitionCard(
+                                    data: $item,
+                                    onEdit: {
+                                        viewModel.assigningTransitionData = item
+                                        viewModel.showAssignTransition = true
+                                    }
+                                )
+                                .listRowInsets(EdgeInsets())
+                                .swipeActions(edge: .trailing) {
+                                    Button {
+                                        viewModel.uncategorizedTransitionDataToDelete = item
+                                    } label: {
+                                        Image(systemName: "trash")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in
+                    8
+                }
+                .alignmentGuide(.listRowSeparatorTrailing) { dimensions in
+                    dimensions.width - 8
+                }
             }
             .listStyle(.plain)
             .scrollIndicators(.visible)
             .scrollContentBackground(.hidden)
-            .contentMargins(.top, 16, for: .scrollContent)
+            .contentMargins(.top, 0, for: .scrollContent)
         }
         .padding(.bottom, 8)
         .padding(.horizontal, 0)
@@ -327,7 +308,7 @@ private struct EditTransitionContentView: View {
         }
         .sheet(isPresented: $viewModel.showSelectCategory) {
             NavigationStack {
-                SelectTransitionCategorySheet(usedExpenseIds: viewModel.expenseIds, usedIncomeIds: viewModel.incomeIds, transitionPeriod: viewModel.transitionPeriod) { updatedTransition in
+                AddTransitionSheet(usedExpenseIds: viewModel.expenseIds, usedIncomeIds: viewModel.incomeIds, transitionPeriod: viewModel.transitionPeriod) { updatedTransition in
                     viewModel.addToData(updatedTransition)
                 }
             }
@@ -336,10 +317,47 @@ private struct EditTransitionContentView: View {
         }
         .sheet(isPresented: $viewModel.showAssignTransition) {
             NavigationStack {
-                AssignTransitionCategorySheet(transitionType: viewModel.assigningTransitionData!.transition.transitionType) { category in
-                    try? viewModel.assignCategory(category)
+                Picker("カテゴリ割り当て",
+                       selection: Binding(
+                        get: {viewModel.assigningCategory},
+                        set: {viewModel.assigningCategory = $0}
+                       )
+                ) {
+                    Text("未選択")
+                        .foregroundStyle(.secondary)
+                        .tag(nil as CategoryModel?)
+                    ForEach(viewModel.categories.filter{$0.transitionType == viewModel.transitionPeriod.type}) { item in
+                        Text(item.categoryName)
+                            .tag(item)
+                    }
+                }
+                .pickerStyle(.wheel)
+                .navigationTitle("カテゴリ割り当て")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            viewModel.showAssignTransition = false
+                            viewModel.assigningTransitionData = nil
+                            viewModel.assigningCategory = nil
+                        } label: {
+                            Image(systemName: "xmark")
+                        }
+                    }
+                    
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            if let value = viewModel.assigningCategory {
+                                try? viewModel.assignCategory(value)
+                            }
+                            viewModel.showAssignTransition = false
+                        } label: {
+                            Image(systemName: "checkmark")
+                        }
+                    }
                 }
             }
+            .presentationDetents([.medium])
         }
         .task(id: viewModel.transitionPeriod) {
             do {
@@ -406,7 +424,7 @@ private struct EditTransitionContentView: View {
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 24)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity)
                 .clipShape(
                     RoundedRectangle(cornerRadius: 8)
@@ -504,7 +522,7 @@ private struct EditTransitionContentView: View {
                     }
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 16)
             .padding(.top, 16)
             .padding(.bottom, 8)
             .task {
@@ -544,14 +562,12 @@ private struct EditTransitionContentView: View {
                     Text("\(data.transition.amount.formatted())円")
                         .foregroundStyle(.secondary)
                 }
-                .padding(.top, 16)
-                .padding(.bottom, 16)
+                .padding(.vertical, 24)
+                .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity)
                 .clipShape(
                     RoundedRectangle(cornerRadius: 8)
                 )
-                .padding(.leading, 20)
-                .padding(.trailing, 20)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

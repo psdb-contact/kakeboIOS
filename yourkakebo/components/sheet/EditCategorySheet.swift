@@ -32,103 +32,100 @@ struct EditCategorySheet: View {
         @Bindable var viewModel = viewModel
         
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 6)
-        
-        VStack(spacing: 0) {
-            
-            ScrollView {
-                VStack(spacing: 24) {
                     
-                    // 種類
-                    VStack(alignment: .leading, spacing: 8) {
-                        Picker(
-                            "種類",
-                            selection: $viewModel.transitionType
-                        ) {
-                            Text("支出")
-                                .tag(TransitionType.expense)
-                            
-                            Text("収入")
-                                .tag(TransitionType.income)
-                        }
-                        .pickerStyle(.segmented)
+        ScrollView {
+            VStack(spacing: 24) {
+                
+                // 種類
+                VStack(alignment: .leading, spacing: 8) {
+                    Picker(
+                        "種類",
+                        selection: $viewModel.transitionType
+                    ) {
+                        Text("支出")
+                            .tag(TransitionType.expense)
+                        
+                        Text("収入")
+                            .tag(TransitionType.income)
                     }
-                    
-                    VStack(spacing: 0) {
-                        HStack {
-                            TextField(
-                                "カテゴリ名",
-                                text: $viewModel.categoryName
-                            )
-                            .focused($isNameFocused)
-                            .textFieldStyle(.plain)
-                            .frame(height: 56)
-                            if(isNameFocused && viewModel.categoryName != "") {
-                                Button {
-                                    viewModel.categoryName = ""
-                                }  label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .foregroundStyle(.secondary)
-                                }
-                                .padding(.trailing, 16)
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        
-                        Divider()
-                            .padding(.vertical, 0)
-                            .padding(.horizontal, 8)
-                        
-                        Toggle("入力画面に表示",
-                               isOn: Binding(
-                                get: {
-                                    viewModel.isDisplayed
-                                },
-                                set: { isOn in
-                                    viewModel.isDisplayed = isOn
-                                }
-                               )
+                    .pickerStyle(.segmented)
+                }
+                
+                VStack(spacing: 0) {
+                    HStack {
+                        TextField(
+                            "カテゴリ名",
+                            text: $viewModel.categoryName
                         )
-                        .padding(.vertical, 14)
-                        .padding(.horizontal, 16)
-
-                    }
-                    .background(
-                        RoundedRectangle(cornerRadius: 12).fill(Color.container)
-                    )
-                    
-                    
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(CategoryColors.all, id: \.self) { hex in
+                        .focused($isNameFocused)
+                        .textFieldStyle(.plain)
+                        .frame(height: 56)
+                        if(isNameFocused && viewModel.categoryName != "") {
                             Button {
-                                viewModel.colorHex = hex
-                            } label: {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(Color(hex: hex))
-                                    .aspectRatio(1, contentMode: .fit)
-                                    .overlay {
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .stroke(
-                                                isSelectedColor(hex)  ? Color.containerColor : Color.clear,
-                                                lineWidth: 3
-                                            )
-                                    }
-                                    .overlay {
-                                        if isSelectedColor(hex) {
-                                            Image(systemName: "checkmark")
-                                                .foregroundStyle(.white)
-                                        }
-                                    }
+                                viewModel.categoryName = ""
+                            }  label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.secondary)
                             }
+                            .padding(.trailing, 16)
                             .buttonStyle(.plain)
                         }
                     }
+                    .padding(.horizontal, 16)
                     
-                    Spacer()
+                    Divider()
+                        .padding(.vertical, 0)
+                        .padding(.horizontal, 8)
+                    
+                    Toggle("入力画面に表示",
+                            isOn: Binding(
+                            get: {
+                                viewModel.isDisplayed
+                            },
+                            set: { isOn in
+                                viewModel.isDisplayed = isOn
+                            }
+                            )
+                    )
+                    .padding(.vertical, 14)
+                    .padding(.horizontal, 16)
+
                 }
+                .background(
+                    RoundedRectangle(cornerRadius: 12).fill(Color.container)
+                )
+                
+                
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(CategoryColors.all, id: \.self) { hex in
+                        Button {
+                            viewModel.colorHex = hex
+                        } label: {
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(Color(hex: hex))
+                                .aspectRatio(1, contentMode: .fit)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(
+                                            isSelectedColor(hex)  ? Color.containerColor : Color.clear,
+                                            lineWidth: 3
+                                        )
+                                }
+                                .overlay {
+                                    if isSelectedColor(hex) {
+                                        Image(systemName: "checkmark")
+                                            .foregroundStyle(.white)
+                                    }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                
+                Spacer()
             }
-            .padding(20)
         }
+        .padding(20)
         .toolbar{
             ToolbarItem(placement: .topBarLeading) {
                 CancelButton(action:  {dismiss() }, tint: .secondaryCancelColor)

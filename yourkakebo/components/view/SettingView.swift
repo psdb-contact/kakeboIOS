@@ -251,7 +251,7 @@ private struct SettingContentView: View {
                         }
                     }
                     .pickerStyle(.wheel)
-                    .navigationTitle("年度の開始月")
+                    .navigationTitle("再入力時の動作")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {

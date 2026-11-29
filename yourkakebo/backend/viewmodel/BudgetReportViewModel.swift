@@ -170,7 +170,17 @@ final class BudgetReportViewModel {
                 }
             }
         
-        data = result
+        data = result.sorted { first, second in
+            guard let firstCategory = first.category else {
+                return second.category != nil
+            }
+
+            guard let secondCategory = second.category else {
+                return false
+            }
+
+            return firstCategory.sortOrder < secondCategory.sortOrder
+        }
     }
     
     func setReportPeriodType(value: ReportPeriodType) {
