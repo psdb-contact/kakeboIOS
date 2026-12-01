@@ -213,6 +213,7 @@ private struct EditTransitionContentView: View {
                     dimensions.width - 8
                 }
             }
+            .safeAreaPadding(.bottom, 12)
             .listStyle(.plain)
             .scrollIndicators(.visible)
             .scrollContentBackground(.hidden)
@@ -423,7 +424,7 @@ private struct EditTransitionContentView: View {
                         .font(.system(size: 18))
                         .foregroundStyle(.secondary)
                 }
-                .padding(.vertical, 24)
+                .padding(.vertical, 20)
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity)
                 .clipShape(
@@ -447,7 +448,7 @@ private struct EditTransitionContentView: View {
         var body: some View {
             
             //let placeholder = editingData.transition != nil && editType == .add ? "加算額" : "金額"
-            VStack(spacing: 4) {
+            VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     HStack(spacing: 12) {
                         Circle()
@@ -523,7 +524,7 @@ private struct EditTransitionContentView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.top, 16)
+            .padding(.top, 20)
             .padding(.bottom, 8)
             .task {
                  isFocused = true
