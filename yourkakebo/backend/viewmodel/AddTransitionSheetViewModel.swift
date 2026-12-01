@@ -27,7 +27,7 @@ final class AddTransitionSheetViewModel {
     var categoryInput: CategoryModel? = nil
     var editingCategory: CategoryModel? = nil
     var showCategorySheet: Bool = false
-        
+    
     init(categoryService: CategoryService, transitionService: TransitionService, usedExpenseIds: [UUID], usedIncomeIds: [UUID], transitionPeriod: TransitionPeriod) {
         self.categoryService = categoryService
         self.transitionService = transitionService
@@ -39,26 +39,27 @@ final class AddTransitionSheetViewModel {
     func load(_ transitionPeriod: TransitionPeriod) throws {
         let categories = try categoryService.getAllCategoriesByTransitionType(transitionPeriod.type)
         
-        /*
-        let ids = transitionPeriod.type == .expense ? usedExpenseIds : usedIncomeIds
+        let usedIds = transitionPeriod.type == .expense
+        ? usedExpenseIds
+        : usedIncomeIds
         
-        categoriesData = categories.map { category in
-            SelectTransitionCategoryData(
-                category: category,
-                isUsed: ids.contains(category.categoryId)
-            )
+        typeCategories = categories.filter {
+            !usedIds.contains($0.categoryId)
         }
-         */
-        
-        typeCategories = categories.filter{$0.transitionType == transitionPeriod.type}
     }
     
-    func validateAndGetTransition() throws -> TransitionModel  {
+    func save() throws -> TransitionModel  {
         guard let amount = Int(amountInput ?? ""), amount >= 1 else {
-           throw EditFixedTransitionError.invalidAmount
-       }
+            throw EditFixedTransitionError.invalidAmount
+        }
         
-        return TransitionModel(category: categoryInput, amount: amount, transitionType: transitionPeriod.type, transitionDate: transitionPeriod.date, createdAt: Date())
+        let newTransition = TransitionModel(category: categoryInput, amount: amount, transitionType: transitionPeriod.type, transitionDate: transitionPeriod.date, createdAt: Date())
+        
+        try transitionService.addTransition(
+            newTransition
+        )
+        
+        return newTransition
     }
 }
 

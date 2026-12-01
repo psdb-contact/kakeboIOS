@@ -526,7 +526,7 @@ private struct EditTransitionContentView: View {
             .padding(.top, 16)
             .padding(.bottom, 8)
             .task {
-                isFocused = true
+                 isFocused = true
             }
         }
         

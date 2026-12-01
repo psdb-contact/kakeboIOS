@@ -49,6 +49,8 @@ private struct AddTransitionContentSheet: View {
     
     @State private var viewModel: AddTransitionSheetViewModel
     
+    @FocusState private var isFocused: Bool
+    
     init(categoryService: CategoryService, transitionService: TransitionService,usedExpenseIds: [UUID], usedIncomeIds: [UUID], transitionPeriod: TransitionPeriod, onSave: @escaping (TransitionModel) -> Void) {
         self.categoryService = categoryService
         self.transitionService = transitionService
@@ -69,6 +71,8 @@ private struct AddTransitionContentSheet: View {
                         selection: Binding(
                             get: { viewModel.transitionPeriod.type },
                             set: { newType in
+                                isFocused = false
+                                
                                 viewModel.transitionPeriod = TransitionPeriod(
                                     type: newType,
                                     date: viewModel.transitionPeriod.date
@@ -84,7 +88,30 @@ private struct AddTransitionContentSheet: View {
                     }
                     .pickerStyle(.segmented)
                 }
+                
+                
                 VStack {
+                    HStack {
+                        HStack {
+                            Text("日付")
+                                .font(.system(size: 16))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text(formattedDate(viewModel.transitionPeriod.date))
+                                .font(.system(size: 18, weight: .medium))
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color(uiColor: .systemGray6))
+                        )
+                    }
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 10)
+                    Divider()
+                        .padding(.horizontal, 12)
                     HStack {
                         TextField(
                             "金額",
@@ -105,11 +132,11 @@ private struct AddTransitionContentSheet: View {
                         .keyboardType(.numberPad)
                         .font(.system(size: 18))
                         .padding(.trailing, 16)
-                        .frame(height: 52)
-                        if(viewModel.amountInput != nil) {
+                        .focused($isFocused)
+                        if isFocused && viewModel.amountInput != nil {
                             Button {
                                 viewModel.amountInput = nil
-                            }  label: {
+                            } label: {
                                 Image(systemName: "xmark.circle.fill")
                                     .foregroundStyle(.secondary)
                             }
@@ -118,11 +145,17 @@ private struct AddTransitionContentSheet: View {
                         }
                         
                     }
+                    .frame(height: 52)
                     .padding(.leading, 12)
+                    
                     Divider()
                         .padding(.horizontal, 12)
+                    
                     HStack {
                         Button {
+                            if (isFocused) {
+                                isFocused = false
+                            }
                             viewModel.editingCategory = viewModel.categoryInput
                             viewModel.showCategorySheet = true
                         } label: {
@@ -152,6 +185,7 @@ private struct AddTransitionContentSheet: View {
                     RoundedRectangle(cornerRadius: 12)
                         .fill(Color.container)
                 )
+                
             }
         }
         .padding(20)
@@ -166,6 +200,11 @@ private struct AddTransitionContentSheet: View {
             ToolbarItem(placement: .topBarTrailing) {
                 SubmitButton {
                     save()
+                }
+            }
+            ToolbarItem(placement: .principal) {
+                VStack {
+                    Text("その他のカテゴリ")
                 }
             }
         }
@@ -230,8 +269,8 @@ private struct AddTransitionContentSheet: View {
     
     private func save() {
         do {
-            let input = try? viewModel.validateAndGetTransition()
-            onSave(input!)
+            let savedTransition = try viewModel.save()
+            onSave(savedTransition)
             dismiss()
         } catch {
             print("収支保存に失敗しました: \(error)")
@@ -281,6 +320,7 @@ private struct PreviewContent: View {
                 transitionPeriod: TransitionPeriod(type: .expense, date: Date()),
                 onSave: {item in}
             )
+            .background(Color.modalSheetBackground)
         }
         .modelContainer(container)
         .environment(appContainer)

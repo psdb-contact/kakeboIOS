@@ -89,29 +89,6 @@ final class EditTransitionViewModel {
         transitionDataToDelete = nil
     }
     
-    func onAssignCategory(_ item: UncategoriezedTransitionInputData) {
-        assigningTransitionData = item
-        
-        let targetData = transitionPeriod.type == .expense ? expenses : incomes
-
-        let usedCategoryIds = Set(
-            targetData.map { $0.category.categoryId }
-        )
-        
-        assignCategories = categories
-            .map { category in
-                AssignCategoryModel(
-                    category: category,
-                    isUsed: usedCategoryIds.contains(category.categoryId)
-                )
-            }
-            .sorted {
-                !$0.isUsed && $1.isUsed
-            }
-        
-        showAssignTransition = true
-    }
-    
     func cancelUncategorizedDelete() {
         uncategorizedTransitionDataToDelete = nil
     }
@@ -119,60 +96,69 @@ final class EditTransitionViewModel {
     func load(transitionPeriod: TransitionPeriod) throws {
         var expenseResults: [TransitionInputData] = []
         var incomeResults: [TransitionInputData] = []
-
+        
         // MARK: - Categories
-
+        
         categories = try categoryService.getAllCategories()
-
-        let expenseCategories = categories.filter {
-            $0.transitionType == .expense && $0.isDisplayed
-        }
-
-        let incomeCategories = categories.filter {
-            $0.transitionType == .income && $0.isDisplayed
-        }
-
         // MARK: - Transitions
-
+        
         let dateTransitions = try transitionService.getAllTransitionsByDate(
             transitionPeriod.date
         )
-
+        
         let expenseTransitions = dateTransitions.filter {
             $0.transitionType == .expense
         }
-
+        
         let incomeTransitions = dateTransitions.filter {
             $0.transitionType == .income
         }
-
+        
+        let expenseTransitionCategoryIds = Set(
+            expenseTransitions.compactMap { $0.category?.categoryId }
+        )
+        
+        let incomeTransitionCategoryIds = Set(
+            incomeTransitions.compactMap { $0.category?.categoryId }
+        )
+        
+        let expenseCategories = categories.filter {
+            $0.transitionType == .expense &&
+            ($0.isDisplayed || expenseTransitionCategoryIds.contains($0.categoryId))
+        }
+        
+        let incomeCategories = categories.filter {
+            $0.transitionType == .income &&
+            ($0.isDisplayed || incomeTransitionCategoryIds.contains($0.categoryId))
+        }
+        
         // MARK: - Transition Maps
-
+        
         let expenseTransitionMap: [UUID: TransitionModel] = Dictionary(
             uniqueKeysWithValues: expenseTransitions.compactMap { transition in
                 guard let category = transition.category else {
                     return nil
                 }
-
+                
                 return (category.categoryId, transition)
             }
         )
-
+        
         let incomeTransitionMap: [UUID: TransitionModel] = Dictionary(
             uniqueKeysWithValues: incomeTransitions.compactMap { transition in
                 guard let category = transition.category else {
                     return nil
                 }
-
+                
                 return (category.categoryId, transition)
             }
         )
-
+        
         // MARK: - Create View Data
-
+        
         for category in expenseCategories {
             let transition = expenseTransitionMap[category.categoryId]
-
+            
             expenseResults.append(
                 TransitionInputData(
                     category: category,
@@ -180,10 +166,10 @@ final class EditTransitionViewModel {
                 )
             )
         }
-
+        
         for category in incomeCategories {
             let transition = incomeTransitionMap[category.categoryId]
-
+            
             incomeResults.append(
                 TransitionInputData(
                     category: category,
@@ -191,34 +177,42 @@ final class EditTransitionViewModel {
                 )
             )
         }
-
+        
         // MARK: - Sort
-
+        
         expenseResults.sort {
             $0.category.sortOrder < $1.category.sortOrder
         }
-
+        
         incomeResults.sort {
             $0.category.sortOrder < $1.category.sortOrder
         }
-
+        
+        expenseIds = expenseResults.map {
+            $0.category.categoryId
+        }
+        
+        incomeIds = incomeResults.map {
+            $0.category.categoryId
+        }
+        
         expenses = expenseResults
         incomes = incomeResults
-
+        
         // MARK: - Uncategorized Transitions
-
+        
         let uncategorizedExpenseTransitions = expenseTransitions.filter {
             $0.category == nil
         }
-
+        
         let uncategorizedIncomeTransitions = incomeTransitions.filter {
             $0.category == nil
         }
-
+        
         uncategorizedExpenses = uncategorizedExpenseTransitions.map {
             UncategoriezedTransitionInputData(transition: $0)
         }
-
+        
         uncategorizedIncomes = uncategorizedIncomeTransitions.map {
             UncategoriezedTransitionInputData(transition: $0)
         }
@@ -235,11 +229,11 @@ final class EditTransitionViewModel {
                 where: { $0.category.categoryId == category.categoryId }
             )
         }
-
+        
         let matchTransition: TransitionModel? = switch category.transitionType {
         case .expense:
             matchIndex.flatMap { expenses[$0].transition }
-
+            
         case .income:
             matchIndex.flatMap { incomes[$0].transition }
         }
@@ -295,6 +289,17 @@ final class EditTransitionViewModel {
             }
         }
         
+        switch category.transitionType {
+        case .expense:
+            if !expenseIds.contains(category.categoryId) {
+                expenseIds.append(category.categoryId)
+            }
+        case .income:
+            if !incomeIds.contains(category.categoryId) {
+                incomeIds.append(category.categoryId)
+            }
+        }
+        
         assigningCategory = nil
         assigningTransitionData = nil
     }
@@ -346,14 +351,14 @@ final class EditTransitionViewModel {
         try transitionService.deleteTransition(transition)
         
         if transitionType == .expense {
-             if let index = expenses.firstIndex(where: { $0.id == dataId }) {
-                 expenses[index].transition = nil
-             }
-         } else {
-             if let index = incomes.firstIndex(where: { $0.id == dataId }) {
-                 incomes[index].transition = nil
-             }
-         }
+            if let index = expenses.firstIndex(where: { $0.id == dataId }) {
+                expenses[index].transition = nil
+            }
+        } else {
+            if let index = incomes.firstIndex(where: { $0.id == dataId }) {
+                incomes[index].transition = nil
+            }
+        }
     }
     
     func deleteUncategorizedTransition() throws {
@@ -370,9 +375,9 @@ final class EditTransitionViewModel {
         
         if transitionType == .expense {
             uncategorizedExpenses.removeAll { $0.id == dataId }
-         } else {
-             uncategorizedIncomes.removeAll { $0.id == dataId }
-         }
+        } else {
+            uncategorizedIncomes.removeAll { $0.id == dataId }
+        }
     }
     
     func refreash(_ transition: TransitionModel) {
@@ -409,12 +414,29 @@ final class EditTransitionViewModel {
     }
     
     func addToData(_ transition: TransitionModel) {
-        let data = TransitionInputData(category: transition.category!, transition: transition)
-
-        if(transition.transitionType == .expense) {
-            expenses.append(data)
-        } else  {
-            incomes.append(data)
+        if(transition.category != nil ){
+            let data = TransitionInputData(category: transition.category!, transition: transition)
+            
+            if transition.transitionType == .expense {
+                expenses.append(data)
+                if !expenseIds.contains(transition.category!.categoryId) {
+                    expenseIds.append(transition.category!.categoryId)
+                }
+            } else {
+                incomes.append(data)
+                if !incomeIds.contains(transition.category!.categoryId) {
+                    incomeIds.append(transition.category!.categoryId)
+                }
+            }
+            
+        } else {
+            let data = UncategoriezedTransitionInputData(transition: transition)
+            
+            if(transition.transitionType == .expense) {
+                uncategorizedExpenses.append(data)
+            } else {
+                uncategorizedIncomes.append(data)
+            }
         }
     }
     
